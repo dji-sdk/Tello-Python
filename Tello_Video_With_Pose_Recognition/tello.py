@@ -95,7 +95,7 @@ class Tello:
         Runs as a thread, sets self.frame to the most recent frame Tello captured.
 
         """
-        packet_data = ""
+        packet_data = b""
         while True:
             try:
                 res_string, ip = self.socket_video.recvfrom(2048)
@@ -104,7 +104,7 @@ class Tello:
                 if len(res_string) != 1460:
                     for frame in self._h264_decode(packet_data):
                         self.frame = frame
-                    packet_data = ""
+                    packet_data = b""
 
             except socket.error as exc:
                 print ("Caught exception socket.error : %s" % exc)
@@ -261,6 +261,8 @@ class Tello:
 
         """
         response = self.response
+        if response is not None:
+            response = response.decode('utf-8', errors='replace')
         return response
 
     def get_height(self):
